@@ -1,0 +1,427 @@
+-- LOLCAT HUB REMADE v1.0
+-- Install as a LocalScript in StarterPlayer > StarterPlayerScripts
+-- Designed for your own Roblox Studio experience. No executor APIs.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+if not player then return end
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("LolcatHubRemade")
+if old then old:Destroy() end
+
+local themes = {
+    Purple = Color3.fromRGB(125, 82, 205), Pink = Color3.fromRGB(225, 92, 160),
+    Red = Color3.fromRGB(210, 70, 75), Orange = Color3.fromRGB(225, 135, 55),
+    Yellow = Color3.fromRGB(220, 190, 65), Green = Color3.fromRGB(75, 165, 105),
+    Mint = Color3.fromRGB(75, 190, 165), Cyan = Color3.fromRGB(65, 175, 205),
+    Blue = Color3.fromRGB(65, 120, 215), Navy = Color3.fromRGB(55, 75, 135),
+    White = Color3.fromRGB(205, 205, 215), Black = Color3.fromRGB(85, 85, 100),
+}
+local accent = themes.Purple
+local background = Color3.fromRGB(22, 22, 30)
+local panelColor = Color3.fromRGB(31, 31, 43)
+local textColor = Color3.fromRGB(245, 245, 250)
+local mutedColor = Color3.fromRGB(175, 175, 190)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "LolcatHubRemade"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+local function corner(object, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 9)
+    c.Parent = object
+    return c
+end
+
+local function stroke(object, color, transparency)
+    local s = Instance.new("UIStroke")
+    s.Color = color or accent
+    s.Transparency = transparency or 0.25
+    s.Thickness = 1
+    s.Parent = object
+    return s
+end
+
+local function make(className, props, parent)
+    local obj = Instance.new(className)
+    for key, value in pairs(props or {}) do obj[key] = value end
+    obj.Parent = parent
+    return obj
+end
+
+local function label(parent, text, size, color, bold)
+    return make("TextLabel", {
+        BackgroundTransparency = 1, Text = text, TextColor3 = color or textColor,
+        Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham,
+        TextSize = size or 14, TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center, Size = UDim2.new(1, 0, 0, 24),
+    }, parent)
+end
+
+local function button(parent, text, callback, height)
+    local b = make("TextButton", {
+        AutoButtonColor = true, BackgroundColor3 = panelColor, BorderSizePixel = 0,
+        Text = text, TextColor3 = textColor, Font = Enum.Font.GothamSemibold,
+        TextSize = 13, Size = UDim2.new(1, 0, 0, height or 36),
+    }, parent)
+    corner(b, 8); stroke(b, accent, 0.55)
+    b.Activated:Connect(function()
+        if callback then callback(b) end
+    end)
+    return b
+end
+
+local function textBox(parent, placeholder, defaultText)
+    local t = make("TextBox", {
+        BackgroundColor3 = Color3.fromRGB(39, 39, 53), BorderSizePixel = 0,
+        Text = defaultText or "", PlaceholderText = placeholder or "Type here...",
+        PlaceholderColor3 = mutedColor, TextColor3 = textColor,
+        Font = Enum.Font.Gotham, TextSize = 13, ClearTextOnFocus = false,
+        Size = UDim2.new(1, 0, 0, 36), TextXAlignment = Enum.TextXAlignment.Left,
+    }, parent)
+    corner(t, 8)
+    local padding = Instance.new("UIPadding")
+    padding.PaddingLeft = UDim.new(0, 10); padding.PaddingRight = UDim.new(0, 10); padding.Parent = t
+    return t
+end
+
+local main = make("Frame", {
+    Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.new(0, 650, 0, 420), BackgroundColor3 = background,
+    BorderSizePixel = 0,
+}, gui)
+main.Size = UDim2.new(0.92, 0, 0.78, 0)
+main.ClipsDescendants = true
+corner(main, 14); stroke(main, accent, 0.12)
+
+local sizeLimit = Instance.new("UISizeConstraint")
+sizeLimit.MinSize = Vector2.new(300, 300)
+sizeLimit.MaxSize = Vector2.new(760, 560)
+sizeLimit.Parent = main
+
+local top = make("Frame", {BackgroundColor3 = Color3.fromRGB(27, 27, 38), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48)}, main)
+corner(top, 14)
+local title = label(top, "  LOLCAT HUB  |  REMADE v1.0", 16, textColor, true)
+title.Size = UDim2.new(1, -95, 1, 0)
+local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
+local minimize = make("TextButton", {Text = "—", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 38, 1, 0), Position = UDim2.new(1, -83, 0, 0)}, top)
+
+local sidebar = make("ScrollingFrame", {BackgroundColor3 = Color3.fromRGB(26, 26, 37), BorderSizePixel = 0, Position = UDim2.new(0, 0, 0, 48), Size = UDim2.new(0, 112, 1, -48), CanvasSize = UDim2.new(), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y}, main)
+local sideLayout = Instance.new("UIListLayout"); sideLayout.Padding = UDim.new(0, 5); sideLayout.SortOrder = Enum.SortOrder.LayoutOrder; sideLayout.Parent = sidebar
+local sidePad = Instance.new("UIPadding"); sidePad.PaddingTop = UDim.new(0, 9); sidePad.PaddingLeft = UDim.new(0, 7); sidePad.PaddingRight = UDim.new(0, 7); sidePad.Parent = sidebar
+
+local content = make("Frame", {BackgroundTransparency = 1, Position = UDim2.new(0, 122, 0, 58), Size = UDim2.new(1, -132, 1, -68)}, main)
+local pages, tabButtons = {}, {}
+local currentPage
+local function newPage(name)
+    local page = make("ScrollingFrame", {Name = name, BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, Visible = false}, content)
+    local list = Instance.new("UIListLayout"); list.Padding = UDim.new(0, 8); list.SortOrder = Enum.SortOrder.LayoutOrder; list.Parent = page
+    local pad = Instance.new("UIPadding"); pad.PaddingRight = UDim.new(0, 7); pad.PaddingBottom = UDim.new(0, 8); pad.Parent = page
+    pages[name] = page
+    local tab = make("TextButton", {Text = name, Font = Enum.Font.GothamSemibold, TextSize = 12, TextColor3 = textColor, BackgroundColor3 = panelColor, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 34)}, sidebar)
+    corner(tab, 7); tabButtons[name] = tab
+    tab.Activated:Connect(function()
+        for pageName, p in pairs(pages) do p.Visible = pageName == name end
+        for tabName, t in pairs(tabButtons) do t.BackgroundColor3 = tabName == name and accent or panelColor end
+        currentPage = name
+    end)
+    return page
+end
+
+local function section(parent, text)
+    local l = label(parent, text, 15, accent, true); l.Size = UDim2.new(1, 0, 0, 28); return l
+end
+local function note(parent, text)
+    local l = label(parent, text, 12, mutedColor, false); l.TextWrapped = true; l.AutomaticSize = Enum.AutomaticSize.Y; l.Size = UDim2.new(1, 0, 0, 30); return l
+end
+
+local reopenButton
+local pageMain = newPage("Main")
+section(pageMain, "Welcome back")
+note(pageMain, "LOLCAT HUB has been rebuilt with a simpler UI foundation. This version is intended for your own Roblox Studio experience.")
+local statusLabel = label(pageMain, "Status: Ready", 13, Color3.fromRGB(120, 220, 150), true)
+button(pageMain, "Minimize panel", function() main.Visible = false; reopenButton.Visible = true end)
+button(pageMain, "Reset character", function() if player.Character then local h = player.Character:FindFirstChildOfClass("Humanoid"); if h then h.Health = 0 end end end)
+
+local pageGames = newPage("Games")
+section(pageGames, "Game selector")
+note(pageGames, "Choose a game to browse its info category. This selector does not modify other games.")
+local gameInfo = label(pageGames, "Selected: DOORS", 13, textColor, true)
+for _, gameName in ipairs({"DOORS", "Pressure", "Grace", "Natural Disaster Survival", "Apeirophobia", "Piggy"}) do
+    button(pageGames, gameName, function() gameInfo.Text = "Selected: " .. gameName end)
+end
+
+local pageSearch = newPage("Search")
+section(pageSearch, "Entity / event search")
+note(pageSearch, "Search the built-in sample encyclopedia. Results are informational.")
+local searchBox = textBox(pageSearch, "Search entities, aliases, or events...")
+local searchResults = make("Frame", {BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 10)}, pageSearch)
+searchResults.AutomaticSize = Enum.AutomaticSize.Y
+local resultLayout = Instance.new("UIListLayout"); resultLayout.Padding = UDim.new(0, 6); resultLayout.Parent = searchResults
+local encyclopedia = {
+    {name="Rush", game="DOORS", description="A fast-moving threat associated with lights flickering."},
+    {name="Ambush", game="DOORS", description="A threat known for passing through an area more than once."},
+    {name="Eyes", game="DOORS", description="An entity that players should avoid looking directly at."},
+    {name="Stems", game="DOORS", alias="Balls", description="Alias entry: Balls. Notification text: Balls."},
+    {name="Screech", game="DOORS", description="A threat associated with dark rooms."},
+    {name="Blitz", game="Pressure", description="A hostile entity entry for the Pressure encyclopedia."},
+    {name="Searchlights", game="Pressure", description="A major threat entry for the Pressure encyclopedia."},
+    {name="Fake Door", game="Grace", description="A Grace encyclopedia entry."},
+    {name="Tornado", game="Natural Disaster Survival", description="A natural disaster event."},
+    {name="Meteor Shower", game="Natural Disaster Survival", description="A natural disaster event."},
+    {name="Flood", game="Natural Disaster Survival", description="A natural disaster event."},
+    {name="Figure", game="Piggy", description="A Piggy character encyclopedia entry."},
+}
+local function refreshSearch()
+    for _, child in ipairs(searchResults:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
+    local query = string.lower(searchBox.Text)
+    local count = 0
+    for _, entry in ipairs(encyclopedia) do
+        local haystack = string.lower(entry.name .. " " .. (entry.alias or "") .. " " .. entry.game .. " " .. entry.description)
+        if query == "" or string.find(haystack, query, 1, true) then
+            count += 1
+            local card = make("Frame", {BackgroundColor3 = panelColor, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 62)}, searchResults)
+            corner(card, 8)
+            local name = label(card, entry.name .. (entry.alias and ("  (alias: " .. entry.alias .. ")") or ""), 13, textColor, true)
+            name.Position = UDim2.new(0, 9, 0, 3); name.Size = UDim2.new(1, -18, 0, 22)
+            local desc = label(card, entry.game .. " • " .. entry.description, 11, mutedColor, false)
+            desc.Position = UDim2.new(0, 9, 0, 27); desc.Size = UDim2.new(1, -18, 0, 30); desc.TextWrapped = true
+        end
+    end
+    if count == 0 then note(searchResults, "No matches found.") end
+end
+searchBox:GetPropertyChangedSignal("Text"):Connect(refreshSearch)
+refreshSearch()
+
+local pageMorphs = newPage("Morphs")
+section(pageMorphs, "Local appearance")
+note(pageMorphs, "These recolors affect only your character locally in this experience. They do not change your saved avatar.")
+local originalColors = {}
+local function recolorCharacter(color)
+    local character = player.Character
+    if not character then return end
+    for _, obj in ipairs(character:GetDescendants()) do
+        if obj:IsA("BasePart") and obj.Name ~= "HumanoidRootPart" then
+            if originalColors[obj] == nil then originalColors[obj] = obj.Color end
+            obj.Color = color
+        end
+    end
+end
+button(pageMorphs, "Purple cat", function() recolorCharacter(Color3.fromRGB(145, 90, 210)) end)
+button(pageMorphs, "Orange cat", function() recolorCharacter(Color3.fromRGB(230, 145, 65)) end)
+button(pageMorphs, "Cyan cat", function() recolorCharacter(Color3.fromRGB(70, 200, 220)) end)
+button(pageMorphs, "Reset colors", function() for part, color in pairs(originalColors) do if part and part.Parent then part.Color = color end end; originalColors = {} end)
+
+local pageAdmin = newPage("Admin")
+section(pageAdmin, "Local movement tools")
+note(pageAdmin, "For testing your own place in Studio. These controls only affect your own character.")
+local speedBox = textBox(pageAdmin, "WalkSpeed (example: 24)", "16")
+local function humanoid() local c = player.Character; return c and c:FindFirstChildOfClass("Humanoid") end
+button(pageAdmin, "Apply walk speed", function()
+    local value = tonumber(speedBox.Text)
+    if value and humanoid() then humanoid().WalkSpeed = math.clamp(value, 0, 100); statusLabel.Text = "Status: WalkSpeed set to " .. tostring(math.clamp(value, 0, 100)) else statusLabel.Text = "Status: Enter a valid number" end
+end)
+button(pageAdmin, "Reset walk speed", function() if humanoid() then humanoid().WalkSpeed = 16 end; speedBox.Text = "16" end)
+local noclip = false
+local noclipConnection
+local savedCollision = {}
+local noclipButton
+local function setNoclip(enabled)
+    noclip = enabled
+    if noclipConnection then noclipConnection:Disconnect(); noclipConnection = nil end
+    if enabled then
+        noclipConnection = RunService.Stepped:Connect(function()
+            local c = player.Character
+            if c then
+                for _, part in ipairs(c:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        if savedCollision[part] == nil then savedCollision[part] = part.CanCollide end
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        for part, wasCollidable in pairs(savedCollision) do
+            if part and part.Parent then part.CanCollide = wasCollidable end
+        end
+        savedCollision = {}
+    end
+    if noclipButton then noclipButton.Text = "Noclip: " .. (enabled and "ON" or "OFF") end
+end
+noclipButton = button(pageAdmin, "Noclip: OFF", function() setNoclip(not noclip) end)
+
+local flying, flyConnection = false, nil
+local flyVelocity, flyGyro
+local flyButton
+local function stopFly()
+    flying = false
+    if flyConnection then flyConnection:Disconnect(); flyConnection = nil end
+    if flyVelocity then flyVelocity:Destroy(); flyVelocity = nil end
+    if flyGyro then flyGyro:Destroy(); flyGyro = nil end
+    local h = humanoid(); if h then h.PlatformStand = false end
+    if flyButton then flyButton.Text = "Fly: OFF" end
+end
+local function startFly()
+    local c = player.Character; local root = c and c:FindFirstChild("HumanoidRootPart"); local h = humanoid()
+    if not root or not h then statusLabel.Text = "Status: Character not ready"; return end
+    flying = true; h.PlatformStand = false
+    flyVelocity = Instance.new("BodyVelocity"); flyVelocity.MaxForce = Vector3.new(1e5, 1e5, 1e5); flyVelocity.Velocity = Vector3.zero; flyVelocity.Parent = root
+    flyGyro = Instance.new("BodyGyro"); flyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5); flyGyro.P = 1e4; flyGyro.Parent = root
+    flyConnection = RunService.RenderStepped:Connect(function()
+        if not flying or not root.Parent then stopFly(); return end
+        local camera = workspace.CurrentCamera
+        local move = Vector3.zero
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= camera.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.yAxis end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.yAxis end
+        flyVelocity.Velocity = move.Magnitude > 0 and move.Unit * 45 or Vector3.zero
+        flyGyro.CFrame = camera.CFrame
+    end)
+    if flyButton then flyButton.Text = "Fly: ON" end
+end
+flyButton = button(pageAdmin, "Fly: OFF", function() if flying then stopFly() else startFly() end end)
+
+local pageSpeedrun = newPage("Speedrun")
+section(pageSpeedrun, "Speedrun timer")
+local timerLabel = label(pageSpeedrun, "00:00.000", 26, textColor, true)
+timerLabel.Size = UDim2.new(1, 0, 0, 48)
+local timerRunning, timerStart, elapsed = false, 0, 0
+local timerConnection
+local function formatTime(seconds)
+    local minutes = math.floor(seconds / 60)
+    local secs = seconds - minutes * 60
+    return string.format("%02d:%06.3f", minutes, secs)
+end
+local timerButton
+local function updateTimerButton() if timerButton then timerButton.Text = timerRunning and "Stop timer" or "Start timer" end end
+timerButton = button(pageSpeedrun, "Start timer", function()
+    if timerRunning then elapsed = os.clock() - timerStart; timerRunning = false; if timerConnection then timerConnection:Disconnect(); timerConnection = nil end
+    else timerStart = os.clock() - elapsed; timerRunning = true; timerConnection = RunService.Heartbeat:Connect(function() timerLabel.Text = formatTime(os.clock() - timerStart) end) end
+    updateTimerButton()
+end)
+button(pageSpeedrun, "Split", function() if timerRunning then statusLabel.Text = "Split: " .. formatTime(os.clock() - timerStart) end end)
+button(pageSpeedrun, "Reset timer", function() timerRunning = false; elapsed = 0; if timerConnection then timerConnection:Disconnect(); timerConnection = nil end; timerLabel.Text = "00:00.000"; updateTimerButton() end)
+
+local pageThemes = newPage("Themes")
+section(pageThemes, "Choose an accent color")
+for name, color in pairs(themes) do
+    button(pageThemes, name, function()
+        accent = color
+        for _, obj in ipairs(gui:GetDescendants()) do
+            if obj:IsA("UIStroke") then obj.Color = accent end
+            if obj:IsA("TextLabel") and obj.TextColor3 == themes.Purple then obj.TextColor3 = accent end
+        end
+        title.TextColor3 = textColor
+        statusLabel.Text = "Status: Theme set to " .. name
+    end)
+end
+
+local pageIdk = newPage("idk")
+section(pageIdk, "Extra information")
+note(pageIdk, "A little collection of useful test buttons and notes.")
+button(pageIdk, "Show notification", function()
+    pcall(function() StarterGui:SetCore("SendNotification", {Title="LOLCAT HUB", Text="meow :3", Duration=3}) end)
+end)
+button(pageIdk, "Highlight TrainingDummy", function()
+    local dummy = workspace:FindFirstChild("TrainingDummy", true)
+    if not dummy then statusLabel.Text = "Status: Add a Model named TrainingDummy to Workspace"; return end
+    local h = dummy:FindFirstChildOfClass("Highlight") or Instance.new("Highlight")
+    h.Name = "LolcatTrainingHighlight"; h.FillColor = accent; h.OutlineColor = Color3.new(1,1,1); h.Parent = dummy
+    statusLabel.Text = "Status: TrainingDummy highlighted"
+end)
+
+local pageExtra = newPage("Extra")
+section(pageExtra, "First-person mode")
+note(pageExtra, "Toggle Roblox's built-in first-person camera mode. Press V to toggle it too.")
+local firstPerson = false
+local oldCameraMode = player.CameraMode
+local firstPersonButton
+local function setFirstPerson(enabled)
+    firstPerson = enabled
+    if enabled then
+        oldCameraMode = player.CameraMode
+        player.CameraMode = Enum.CameraMode.LockFirstPerson
+    else
+        player.CameraMode = oldCameraMode == Enum.CameraMode.LockFirstPerson and Enum.CameraMode.Classic or oldCameraMode
+    end
+    if firstPersonButton then firstPersonButton.Text = "First person: " .. (enabled and "ON" or "OFF") end
+end
+firstPersonButton = button(pageExtra, "First person: OFF", function() setFirstPerson(not firstPerson) end)
+
+local pageSettings = newPage("Settings")
+section(pageSettings, "Settings")
+local fpsEnabled = true
+local fpsLabel = make("TextLabel", {BackgroundColor3 = Color3.fromRGB(20,20,28), BackgroundTransparency = 0.15, BorderSizePixel = 0, Position = UDim2.new(1, -112, 0, 8), Size = UDim2.new(0, 104, 0, 27), Text = "FPS: --", TextColor3 = textColor, Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 10}, gui)
+corner(fpsLabel, 7); stroke(fpsLabel, accent, 0.4)
+button(pageSettings, "Toggle FPS counter", function() fpsEnabled = not fpsEnabled; fpsLabel.Visible = fpsEnabled end)
+button(pageSettings, "Reset theme to purple", function() accent = themes.Purple; for _, obj in ipairs(gui:GetDescendants()) do if obj:IsA("UIStroke") then obj.Color = accent end end end)
+button(pageSettings, "Reset movement", function() stopFly(); setNoclip(false); if humanoid() then humanoid().WalkSpeed = 16 end end)
+button(pageSettings, "Reopen panel button", function() statusLabel.Text = "Status: Use the LOLCAT button on the screen to reopen the panel" end)
+
+-- Navigation default
+for name, page in pairs(pages) do page.Visible = name == "Main" end
+for name, tab in pairs(tabButtons) do tab.BackgroundColor3 = name == "Main" and accent or panelColor end
+currentPage = "Main"
+
+-- Drag window from title bar; touch and mouse supported.
+local dragging, dragInput, dragStart, startPosition
+ top.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = input.Position; startPosition = main.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+top.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X, startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
+    end
+end)
+
+reopenButton = make("TextButton", {Name="ReopenButton", Text="LOLCAT", Font=Enum.Font.GothamBold, TextSize=12, TextColor3=textColor, BackgroundColor3=accent, BorderSizePixel=0, Position=UDim2.new(0, 12, 0.5, -20), Size=UDim2.new(0, 76, 0, 38), Visible=false}, gui)
+corner(reopenButton, 9)
+reopenButton.Activated:Connect(function() main.Visible = true; reopenButton.Visible = false end)
+close.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
+minimize.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
+
+local fpsFrames, fpsElapsed = 0, 0
+local fpsConnection = RunService.RenderStepped:Connect(function(dt)
+    fpsFrames += 1; fpsElapsed += dt
+    if fpsElapsed >= 0.5 then fpsLabel.Text = "FPS: " .. tostring(math.floor(fpsFrames / fpsElapsed + 0.5)); fpsFrames = 0; fpsElapsed = 0 end
+end)
+
+local inputConnection = UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.V then setFirstPerson(not firstPerson) end
+end)
+
+player.CharacterAdded:Connect(function()
+    if flying then task.wait(0.2); stopFly() end
+    if noclip then task.wait(0.2); setNoclip(true) end
+end)
+
+gui.Destroying:Connect(function()
+    stopFly()
+    if noclipConnection then noclipConnection:Disconnect() end
+    if fpsConnection then fpsConnection:Disconnect() end
+    if inputConnection then inputConnection:Disconnect() end
+    if timerConnection then timerConnection:Disconnect() end
+end)
+
+statusLabel.Text = "Status: Loaded successfully"
+print("[LOLCAT HUB] Remade v1.0 loaded for", player.Name)
