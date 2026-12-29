@@ -1,4 +1,4 @@
--- LOLCAT HUB REMADE v1.2.0 - PLAYER + ENTITY ESP
+-- LOLCAT HUB REMADE v1.3.2 - BREAK IN TAB + PLAYER + ENTITY + ITEM ESP
 -- Install as a LocalScript in StarterPlayer > StarterPlayerScripts
 -- Designed for your own Roblox Studio experience. No executor APIs.
 
@@ -10,6 +10,40 @@ local StarterGui = game:GetService("StarterGui")
 
 local player = Players.LocalPlayer
 if not player then return end
+
+-- Supported experience check: LOLCAT HUB only starts in the configured game.
+local SUPPORTED_PLACE_ID = 6516141723
+local BREAK_IN_PLACE_ID = 3851622790
+local DISCORD_INVITE = "https://discord.gg/bWcCtPNCr"
+local isBreakIn = game.PlaceId == BREAK_IN_PLACE_ID
+local isLolcatGame = game.PlaceId == SUPPORTED_PLACE_ID
+if not isLolcatGame and not isBreakIn then
+    local notice = Instance.new("BindableFunction")
+    notice.OnInvoke = function()
+        notice:Destroy()
+    end
+
+    local message = "Only the LOLCAT HUB supported game is supported right now, sorry! :)\nDiscord: " .. DISCORD_INVITE
+    task.spawn(function()
+        for _ = 1, 10 do
+            local ok = pcall(function()
+                StarterGui:SetCore("SendNotification", {
+                    Title = "LOLCAT HUB | Unsupported Game",
+                    Text = message,
+                    Duration = 10,
+                    Button1 = "OK",
+                    Callback = notice,
+                })
+            end)
+            if ok then return end
+            task.wait(1)
+        end
+        warn("[LOLCAT HUB] Unsupported game. " .. message)
+        notice:Destroy()
+    end)
+    return
+end
+
 local playerGui = player:WaitForChild("PlayerGui")
 
 local old = playerGui:FindFirstChild("LolcatHubRemade")
@@ -111,7 +145,7 @@ sizeLimit.Parent = main
 
 local top = make("Frame", {BackgroundColor3 = Color3.fromRGB(27, 27, 38), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48)}, main)
 corner(top, 14)
-local title = label(top, "  LOLCAT HUB  |  REMADE v1.2.0", 16, textColor, true)
+local title = label(top, "  LOLCAT HUB  |  REMADE v1.3.2", 16, textColor, true)
 title.Size = UDim2.new(1, -95, 1, 0)
 local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
 local minimize = make("TextButton", {Text = "—", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 38, 1, 0), Position = UDim2.new(1, -83, 0, 0)}, top)
@@ -698,6 +732,333 @@ gui.Destroying:Connect(function()
     for object in pairs(entityRecords) do removeEntityESP(object) end
 end)
 
+
+-- Item ESP module for the user's own Roblox Studio experience.
+local pageItemESP = newPage("Item ESP")
+section(pageItemESP, "DOORS item visualizer")
+note(pageItemESP, "Highlights matching item instances with a name and distance in studs. Intended for your own Studio experience.")
+
+local itemNames = {
+    AbrahamHat = "Hat",
+    LargeScrew = "Screw",
+    KeyJewelry = "Jewerly Key",
+    Leftovers = "Lunch Box",
+    Haybale = "Haybale",
+    WizardHat = "Wizard Hat",
+    CandyBasket = "Candy Basket",
+    BrokenHeadstone = "Broken Headstone",
+    GiantGummyworm = "Giant Gummyworm",
+    ChocolateCrate = "Crate of Chocolate",
+    CandyBucket = "Candy Bucket",
+    LargeCandyBag = "Large Candy Bag",
+    SmallCauldron = "Small Cauldron",
+    ObjectScanner = "Scanner",
+    Drive = "Drive",
+    DinkyLamp = "Lamp",
+    BottleCrate = "18+ Bottles",
+    GweenSodaPack = "Gween Soda Pack",
+    BrokenMonitor = "Broken Monitor",
+    JerryCan = "Jerry Can",
+    SallyToyObtain = "Sally Toy",
+    HoneyPot = "Honey Pot",
+    FihFlakes = "Fih Food",
+    SecretCD = "CD Disc",
+    Pizza = "Pizza",
+    PaperPlanePickup = "Paper Plane",
+    Lighter = "Lighter",
+    Flashlight = "Flashlight",
+    Lockpick = "Lockpicks",
+    Vitamins = "Vitamins",
+    Bandage = "Bandage",
+    StarVial = "Starlight Vial",
+    StarBottle = "Starlight Bottle",
+    StarJug = "Starlight Barrel",
+    Shakelight = "Gummy Flashlight",
+    Straplight = "Straplight",
+    Bulklight = "Spotlight",
+    Battery = "Battery",
+    Candle = "Candle",
+    Crucifix = "Crucifix",
+    CrucifixWall = "Crucifix",
+    Glowsticks = "Glowstick",
+    SkeletonKey = "Skeleton Key",
+    Candy = "Candy",
+    ShieldMini = "Mini Shield Potion",
+    ShieldBig = "Big Shield Potion",
+    BandagePack = "Bandage Pack",
+    BatteryPack = "Battery Pack",
+    RiftCandle = "Moonlight Candle",
+    LaserPointer = "Laser Pointer",
+    HolyGrenade = "Holy Hand Grenade",
+    Shears = "Shears",
+    Smoothie = "Smoothie",
+    Cheese = "Cheese",
+    Bread = "Bread",
+    AlarmClock = "Alarm Clock",
+    RiftSmoothie = "Moonlight Smoothie",
+    GweenSoda = "Gween Soda",
+    GlitchCube = "Glitch Fragment",
+    Scanner = "Tablet",
+    Bomb = "Bomb",
+    Knockbomb = "Knockbomb",
+    Nanner = "Nanner",
+    BigBomb = "Big Bomb",
+    SnakeBox = "Hiding Box",
+    GoldGun = "Golden Gun",
+    StopSign = "Stop Sign",
+    TipJar = "Tip Jar",
+    Lantern = "Lantern",
+    IronKey = "Iron Key",
+    LotusPetal = "Lotus Petal",
+    Compass = "Compass",
+    LotusPetalPickup = "Lotus Petal",
+    LanternLitItem = "Lantern",
+    KeyIron = "Iron Key",
+    IronKeyForCrypt = "Iron Key",
+    LotusHolder = "Lotus Petal",
+    Multitool = "Multitool",
+    RiftJar = "Rift Jar",
+    AloeVera = "Aloe Vera",
+    Donut = "Donut",
+    Lotus = "Lotus",
+    BoxingGloves = "Boxing Gloves",
+}
+
+local itemEnabled = false
+local itemRecords = {}
+local itemUpdateElapsed = 0
+local itemToggleButton
+local itemCountLabel
+
+local function itemPart(object)
+    if object:IsA("BasePart") then return object end
+    if object:IsA("Model") then
+        if object.PrimaryPart then return object.PrimaryPart end
+        return object:FindFirstChildWhichIsA("BasePart", true)
+    end
+    if object:IsA("Tool") then
+        local handle = object:FindFirstChild("Handle")
+        if handle and handle:IsA("BasePart") then return handle end
+    end
+    return object:FindFirstChildWhichIsA("BasePart", true)
+end
+
+local function removeItemESP(object)
+    local record = itemRecords[object]
+    if not record then return end
+    if record.highlight then record.highlight:Destroy() end
+    if record.billboard then record.billboard:Destroy() end
+    itemRecords[object] = nil
+end
+
+local function addItemESP(object)
+    if not itemEnabled or itemRecords[object] or not itemNames[object.Name] then return end
+    if not (object:IsA("Model") or object:IsA("BasePart") or object:IsA("Tool")) then return end
+
+    local part = itemPart(object)
+    if not part then return end
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "LolcatItemHighlight"
+    highlight.Adornee = object
+    highlight.FillColor = accent
+    highlight.OutlineColor = Color3.fromRGB(225, 205, 255)
+    highlight.FillTransparency = 0.78
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = object
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "LolcatItemLabel"
+    billboard.Adornee = part
+    billboard.Size = UDim2.fromOffset(190, 42)
+    billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 1000
+    billboard.Parent = gui
+
+    local text = Instance.new("TextLabel")
+    text.Name = "ItemText"
+    text.BackgroundTransparency = 1
+    text.Size = UDim2.fromScale(1, 1)
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 13
+    text.TextColor3 = accent
+    text.TextStrokeColor3 = Color3.new(0, 0, 0)
+    text.TextStrokeTransparency = 0.15
+    text.TextXAlignment = Enum.TextXAlignment.Center
+    text.TextYAlignment = Enum.TextYAlignment.Center
+    text.TextWrapped = true
+    text.Parent = billboard
+
+    itemRecords[object] = {part = part, highlight = highlight, billboard = billboard, text = text}
+end
+
+local function refreshItemESP()
+    for object in pairs(itemRecords) do
+        removeItemESP(object)
+    end
+    if not itemEnabled then
+        if itemCountLabel then itemCountLabel.Text = "Tracked items: 0" end
+        return
+    end
+
+    for _, object in ipairs(workspace:GetDescendants()) do
+        if itemNames[object.Name] then addItemESP(object) end
+    end
+
+    local count = 0
+    for _ in pairs(itemRecords) do count += 1 end
+    if itemCountLabel then itemCountLabel.Text = "Tracked items: " .. count end
+end
+
+local function setItemESP(on)
+    itemEnabled = on
+    if itemToggleButton then
+        itemToggleButton.Text = "Item ESP: " .. (on and "ON" or "OFF")
+    end
+    if on then
+        refreshItemESP()
+    else
+        for object in pairs(itemRecords) do removeItemESP(object) end
+        if itemCountLabel then itemCountLabel.Text = "Tracked items: 0" end
+    end
+    statusLabel.Text = "Status: Item ESP " .. (on and "enabled" or "disabled")
+end
+
+itemToggleButton = button(pageItemESP, "Item ESP: OFF", function()
+    setItemESP(not itemEnabled)
+end)
+button(pageItemESP, "Refresh item scan", refreshItemESP)
+itemCountLabel = label(pageItemESP, "Tracked items: 0", 13, textColor, true)
+itemCountLabel.Size = UDim2.new(1, 0, 0, 28)
+note(pageItemESP, "Scans workspace descendants for the item instance names you supplied. Duplicate Leftovers entry was combined.")
+
+workspace.DescendantAdded:Connect(function(object)
+    if not itemEnabled or not itemNames[object.Name] then return end
+    task.defer(function()
+        if object.Parent and itemEnabled then
+            if not itemPart(object) then task.wait(0.15) end
+            if object.Parent and itemEnabled then
+                addItemESP(object)
+                local count = 0
+                for _ in pairs(itemRecords) do count += 1 end
+                if itemCountLabel then itemCountLabel.Text = "Tracked items: " .. count end
+            end
+        end
+    end)
+end)
+
+workspace.DescendantRemoving:Connect(function(object)
+    if itemRecords[object] then
+        removeItemESP(object)
+        local count = 0
+        for _ in pairs(itemRecords) do count += 1 end
+        if itemCountLabel then itemCountLabel.Text = "Tracked items: " .. count end
+    end
+end)
+
+local itemUpdateConnection = RunService.Heartbeat:Connect(function(dt)
+    if not itemEnabled then return end
+    itemUpdateElapsed += dt
+    if itemUpdateElapsed < 0.2 then return end
+    itemUpdateElapsed = 0
+
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    for object, record in pairs(itemRecords) do
+        if not object.Parent or not record.part or not record.part.Parent then
+            removeItemESP(object)
+        else
+            local distance = (root.Position - record.part.Position).Magnitude
+            record.text.Text = (itemNames[object.Name] or object.Name) .. "\n" .. math.floor(distance + 0.5) .. " studs"
+            record.text.TextColor3 = accent
+            record.highlight.FillColor = accent
+            record.highlight.Enabled = itemEnabled
+            record.billboard.Enabled = itemEnabled
+        end
+    end
+end)
+
+gui.Destroying:Connect(function()
+    if itemUpdateConnection then itemUpdateConnection:Disconnect() end
+    for object in pairs(itemRecords) do removeItemESP(object) end
+end)
+
+-- Break In item tab. It is only created for the Break In place.
+if isBreakIn then
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local pageBreakIn = newPage("Break In")
+    section(pageBreakIn, "Break In item spawner")
+    note(pageBreakIn, "Use the item buttons below. Requests are sent to the game's existing item and weapon remotes.")
+
+    local function requestBreakInTool(toolName)
+        local remoteFolder = ReplicatedStorage:FindFirstChild("RemoteEvents")
+        local giveTool = remoteFolder and remoteFolder:FindFirstChild("GiveTool")
+        if giveTool and giveTool:IsA("RemoteEvent") then
+            local ok, err = pcall(function()
+                giveTool:FireServer(toolName)
+            end)
+            statusLabel.Text = ok and ("Status: Requested " .. toolName) or "Status: Item request failed"
+            if not ok then warn("[LOLCAT HUB] GiveTool request failed:", err) end
+        else
+            statusLabel.Text = "Status: GiveTool remote not found"
+            warn("[LOLCAT HUB] ReplicatedStorage.RemoteEvents.GiveTool was not found.")
+        end
+    end
+
+    local itemButtons = {
+        {"Get Chips", "Chips"},
+        {"Get Cola", "BloxyCola"},
+        {"Get Apple", "Apple"},
+        {"Get Pizza", "Pizza3"},
+        {"Get Cookie", "Cookie"},
+        {"Get Medkit", "MedKit"},
+        {"Get Cure", "Cure"},
+        {"Get Bat (Weapon)", "Bat"},
+        {"Get Teddy", "TeddyBloxpin"},
+        {"Get Sword", "LinkedSword"},
+        {"Get Lollipop", "Lollipop"},
+        {"Get Key", "Key"},
+        {"Get Planks", "Plank"},
+    }
+
+    for _, entry in ipairs(itemButtons) do
+        local displayName, itemName = entry[1], entry[2]
+        button(pageBreakIn, displayName, function()
+            requestBreakInTool(itemName)
+        end)
+    end
+
+    button(pageBreakIn, "Get Hammer", function()
+        local remoteFolder = ReplicatedStorage:FindFirstChild("RemoteEvents")
+        local basementWeapon = remoteFolder and remoteFolder:FindFirstChild("BasementWeapon")
+        if basementWeapon and basementWeapon:IsA("RemoteEvent") then
+            local ok, err = pcall(function()
+                basementWeapon:FireServer(true, "Hammer")
+            end)
+            statusLabel.Text = ok and "Status: Requested Hammer" or "Status: Hammer request failed"
+            if not ok then warn("[LOLCAT HUB] BasementWeapon request failed:", err) end
+        else
+            statusLabel.Text = "Status: BasementWeapon remote not found"
+            warn("[LOLCAT HUB] ReplicatedStorage.RemoteEvents.BasementWeapon was not found.")
+        end
+    end)
+end
+
+-- Hide only the two ESP tabs in Break In. They remain available in the LOLCAT game.
+if isBreakIn then
+    for _, tabName in ipairs({"Entity ESP", "Item ESP"}) do
+        if tabButtons[tabName] then
+            tabButtons[tabName].Visible = false
+        end
+        if pages[tabName] then
+            pages[tabName].Visible = false
+        end
+    end
+end
+
 -- Navigation default
 for name, page in pairs(pages) do page.Visible = name == "Main" end
 for name, tab in pairs(tabButtons) do tab.BackgroundColor3 = name == "Main" and accent or panelColor end
@@ -750,4 +1111,4 @@ gui.Destroying:Connect(function()
 end)
 
 statusLabel.Text = "Status: Loaded successfully"
-print("[LOLCAT HUB] Remade v1.2.0 loaded for", player.Name)
+print("[LOLCAT HUB] Remade v1.3.2 loaded for", player.Name)
