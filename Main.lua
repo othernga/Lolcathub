@@ -561,3 +561,189 @@ end)
 
 statusLabel.Text = "Status: Loaded successfully"
 print("[LOLCAT HUB] Remade v1.1.1 loaded for", player.Name)
+
+        
+-- LOLCAT HUB - ENTITY ESP
+-- Version 2.0
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local entities = {
+    "RushMoving",
+    "AmbushMoving",
+    "A60",
+    "A120",
+    "BackdoorRush",
+    "Eyes",
+    "Lookman",
+    "BackdoorLookman",
+    "GloombatSwarm",
+    "Halt",
+    "JeffTheKiller",
+    "GlitchRush",
+    "GlitchAmbush",
+    "SallyMoving",
+    "MonumentEntity",
+    "Groundskeeper"
+}
+
+local enabled = false
+local tracked = {}
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "LolcatEntityESP"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(230, 125)
+frame.Position = UDim2.new(0, 20, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "🐱 LOLCAT HUB | ESP"
+title.TextColor3 = Color3.fromRGB(180, 130, 255)
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(1, -20, 0, 42)
+toggle.Position = UDim2.new(0, 10, 0, 45)
+toggle.BackgroundColor3 = Color3.fromRGB(43, 43, 55)
+toggle.TextColor3 = Color3.new(1, 1, 1)
+toggle.Text = "ESP: OFF"
+toggle.TextSize = 16
+toggle.Font = Enum.Font.GothamBold
+toggle.Parent = frame
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 8)
+buttonCorner.Parent = toggle
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -20, 0, 25)
+status.Position = UDim2.new(0, 10, 0, 90)
+status.BackgroundTransparency = 1
+status.Text = "Waiting for entities..."
+status.TextColor3 = Color3.fromRGB(190, 190, 200)
+status.TextSize = 12
+status.Parent = frame
+
+-- Find entity model position
+local function getPart(model)
+    if model:IsA("BasePart") then
+        return model
+    end
+
+    return model:FindFirstChildWhichIsA("BasePart", true)
+end
+
+-- Add visualizer to an entity
+local function addESP(object)
+    if tracked[object] then return end
+
+    local part = getPart(object)
+    if not part then return end
+
+    tracked[object] = true
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "LolcatESP"
+    highlight.FillColor = Color3.fromRGB(115, 70, 190)
+    highlight.OutlineColor = Color3.fromRGB(210, 170, 255)
+    highlight.FillTransparency = 0.75
+    highlight.Adornee = object
+    highlight.Enabled = enabled
+    highlight.Parent = object
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "LolcatESPLabel"
+    billboard.Size = UDim2.fromOffset(180, 45)
+    billboard.StudsOffset = Vector3.new(0, 4, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Enabled = enabled
+    billboard.Adornee = part
+    billboard.Parent = object
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.TextColor3 = Color3.fromRGB(210, 170, 255)
+    label.TextStrokeTransparency = 0
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamBold
+    label.Parent = billboard
+
+    local connection
+    connection = RunService.RenderStepped:Connect(function()
+        if not object.Parent or not part.Parent then
+            connection:Disconnect()
+            highlight:Destroy()
+            billboard:Destroy()
+            tracked[object] = nil
+            return
+        end
+
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+
+        if root then
+            local distance = (root.Position - part.Position).Magnitude
+            label.Text = object.Name .. "\n" ..
+                math.floor(distance) .. " studs"
+        end
+    end)
+end
+
+-- Scan workspace for matching names
+local function scan()
+    for _, object in ipairs(workspace:GetDescendants()) do
+        if table.find(entities, object.Name) then
+            addESP(object)
+        end
+    end
+end
+
+toggle.MouseButton1Click:Connect(function()
+    enabled = not enabled
+
+    toggle.Text = enabled and "ESP: ON" or "ESP: OFF"
+    toggle.BackgroundColor3 = enabled
+        and Color3.fromRGB(115, 70, 190)
+        or Color3.fromRGB(43, 43, 55)
+
+    for object in pairs(tracked) do
+        local highlight = object:FindFirstChild("LolcatESP")
+        local billboard = object:FindFirstChild("LolcatESPLabel")
+
+        if highlight then highlight.Enabled = enabled end
+        if billboard then billboard.Enabled = enabled end
+    end
+
+    status.Text = enabled and "Entity ESP enabled!" or "Entity ESP disabled!"
+end)
+
+workspace.DescendantAdded:Connect(function(object)
+    if table.find(entities, object.Name) then
+        task.wait(0.1)
+        addESP(object)
+    end
+end)
+
+scan()
+
+print("[LOLCAT HUB] Entity ESP loaded!")
