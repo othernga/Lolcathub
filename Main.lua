@@ -1,4 +1,4 @@
--- LOLCAT HUB REMADE v1.0
+-- LOLCAT HUB REMADE v1.1.1 - SAFE PLAYER ESP
 -- Install as a LocalScript in StarterPlayer > StarterPlayerScripts
 -- Designed for your own Roblox Studio experience. No executor APIs.
 
@@ -111,16 +111,18 @@ sizeLimit.Parent = main
 
 local top = make("Frame", {BackgroundColor3 = Color3.fromRGB(27, 27, 38), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48)}, main)
 corner(top, 14)
-local title = label(top, "  LOLCAT HUB  |  REMADE v1.0", 16, textColor, true)
+local title = label(top, "  LOLCAT HUB  |  REMADE v1.1.1", 16, textColor, true)
 title.Size = UDim2.new(1, -95, 1, 0)
-local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
+local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 
+25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
 local minimize = make("TextButton", {Text = "—", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 38, 1, 0), Position = UDim2.new(1, -83, 0, 0)}, top)
 
 local sidebar = make("ScrollingFrame", {BackgroundColor3 = Color3.fromRGB(26, 26, 37), BorderSizePixel = 0, Position = UDim2.new(0, 0, 0, 48), Size = UDim2.new(0, 112, 1, -48), CanvasSize = UDim2.new(), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y}, main)
 local sideLayout = Instance.new("UIListLayout"); sideLayout.Padding = UDim.new(0, 5); sideLayout.SortOrder = Enum.SortOrder.LayoutOrder; sideLayout.Parent = sidebar
 local sidePad = Instance.new("UIPadding"); sidePad.PaddingTop = UDim.new(0, 9); sidePad.PaddingLeft = UDim.new(0, 7); sidePad.PaddingRight = UDim.new(0, 7); sidePad.Parent = sidebar
 
-local content = make("Frame", {BackgroundTransparency = 1, Position = UDim2.new(0, 122, 0, 58), Size = UDim2.new(1, -132, 1, -68)}, main)
+local content = make("Frame", {BackgroundTransparency = 1, Position = UDim2.new(0, 
+122, 0, 58), Size = UDim2.new(1, -132, 1, -68)}, main)
 local pages, tabButtons = {}, {}
 local currentPage
 local function newPage(name)
@@ -169,7 +171,8 @@ local searchResults = make("Frame", {BackgroundTransparency = 1, Size = UDim2.ne
 searchResults.AutomaticSize = Enum.AutomaticSize.Y
 local resultLayout = Instance.new("UIListLayout"); resultLayout.Padding = UDim.new(0, 6); resultLayout.Parent = searchResults
 local encyclopedia = {
-    {name="Rush", game="DOORS", description="A fast-moving threat associated with lights flickering."},
+    {name="Rush", game="DOORS", description="A fast-moving threat associated with 
+lights flickering."},
     {name="Ambush", game="DOORS", description="A threat known for passing through an area more than once."},
     {name="Eyes", game="DOORS", description="An entity that players should avoid looking directly at."},
     {name="Stems", game="DOORS", alias="Balls", description="Alias entry: Balls. Notification text: Balls."},
@@ -178,7 +181,8 @@ local encyclopedia = {
     {name="Searchlights", game="Pressure", description="A major threat entry for the Pressure encyclopedia."},
     {name="Fake Door", game="Grace", description="A Grace encyclopedia entry."},
     {name="Tornado", game="Natural Disaster Survival", description="A natural disaster event."},
-    {name="Meteor Shower", game="Natural Disaster Survival", description="A natural disaster event."},
+    {name="Meteor Shower", game="Natural Disaster Survival", description="A natural 
+disaster event."},
     {name="Flood", game="Natural Disaster Survival", description="A natural disaster event."},
     {name="Figure", game="Piggy", description="A Piggy character encyclopedia entry."},
 }
@@ -245,7 +249,8 @@ local function setNoclip(enabled)
             if c then
                 for _, part in ipairs(c:GetDescendants()) do
                     if part:IsA("BasePart") then
-                        if savedCollision[part] == nil then savedCollision[part] = part.CanCollide end
+                        if savedCollision[part] == nil then savedCollision[part] = part.CanCollide 
+end
                         part.CanCollide = false
                     end
                 end
@@ -287,7 +292,8 @@ local function startFly()
         if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.yAxis end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.yAxis end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= 
+Vector3.yAxis end
         flyVelocity.Velocity = move.Magnitude > 0 and move.Unit * 45 or Vector3.zero
         flyGyro.CFrame = camera.CFrame
     end)
@@ -314,7 +320,8 @@ timerButton = button(pageSpeedrun, "Start timer", function()
     updateTimerButton()
 end)
 button(pageSpeedrun, "Split", function() if timerRunning then statusLabel.Text = "Split: " .. formatTime(os.clock() - timerStart) end end)
-button(pageSpeedrun, "Reset timer", function() timerRunning = false; elapsed = 0; if timerConnection then timerConnection:Disconnect(); timerConnection = nil end; timerLabel.Text = "00:00.000"; updateTimerButton() end)
+button(pageSpeedrun, "Reset timer", function() timerRunning = false; elapsed = 0; 
+if timerConnection then timerConnection:Disconnect(); timerConnection = nil end; timerLabel.Text = "00:00.000"; updateTimerButton() end)
 
 local pageThemes = newPage("Themes")
 section(pageThemes, "Choose an accent color")
@@ -368,9 +375,136 @@ local fpsEnabled = true
 local fpsLabel = make("TextLabel", {BackgroundColor3 = Color3.fromRGB(20,20,28), BackgroundTransparency = 0.15, BorderSizePixel = 0, Position = UDim2.new(1, -112, 0, 8), Size = UDim2.new(0, 104, 0, 27), Text = "FPS: --", TextColor3 = textColor, Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 10}, gui)
 corner(fpsLabel, 7); stroke(fpsLabel, accent, 0.4)
 button(pageSettings, "Toggle FPS counter", function() fpsEnabled = not fpsEnabled; fpsLabel.Visible = fpsEnabled end)
-button(pageSettings, "Reset theme to purple", function() accent = themes.Purple; for _, obj in ipairs(gui:GetDescendants()) do if obj:IsA("UIStroke") then obj.Color = accent end end end)
+button(pageSettings, "Reset theme to purple", function() accent = themes.Purple; for _, 
+obj in ipairs(gui:GetDescendants()) do if obj:IsA("UIStroke") then obj.Color = accent end end end)
 button(pageSettings, "Reset movement", function() stopFly(); setNoclip(false); if humanoid() then humanoid().WalkSpeed = 16 end end)
 button(pageSettings, "Reopen panel button", function() statusLabel.Text = "Status: Use the LOLCAT button on the screen to reopen the panel" end)
+
+-- Optional Player ESP module. Protected so it cannot stop the main GUI from loading.
+local espSetupOk, espSetupError = pcall(function()
+    local pageESP = newPage("Player ESP")
+    section(pageESP, "Player name tags")
+    note(pageESP, "Developer name tags for players in your own experience. Tags do not show through walls.")
+
+    local espEnabled = false
+    local espTags = {}
+    local espConnections = {}
+    local espButton
+
+    local function removeEsp(targetPlayer)
+        local tag = espTags[targetPlayer]
+        if tag then
+            tag:Destroy()
+            espTags[targetPlayer] = nil
+        end
+    end
+
+    local function addEsp(targetPlayer, character)
+        if not espEnabled or targetPlayer == player or not character then return end
+        removeEsp(targetPlayer)
+        local head = character:FindFirstChild("Head") or character:WaitForChild("Head", 5)
+        if not head or not espEnabled or not head.Parent then return end
+
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "LolcatPlayerTag"
+        billboard.Adornee = head
+        billboard.Size = UDim2.fromOffset(210, 44)
+        billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+        billboard.AlwaysOnTop = false
+        billboard.MaxDistance = 500
+        billboard.Parent = playerGui
+
+        local tagText = Instance.new("TextLabel")
+        tagText.Name = "TagText"
+        tagText.BackgroundTransparency = 1
+        tagText.Size = UDim2.fromScale(1, 1)
+        tagText.Font = Enum.Font.GothamBold
+        tagText.TextSize = 13
+        tagText.TextColor3 = accent
+        tagText.TextStrokeColor3 = Color3.new(0, 0, 0)
+        tagText.TextStrokeTransparency = 0.25
+        tagText.TextWrapped = true
+        tagText.Text = targetPlayer.DisplayName .. " (@" .. targetPlayer.Name .. ")"
+        tagText.Parent = billboard
+        espTags[targetPlayer] = billboard
+    end
+
+    local function refreshEsp()
+        for targetPlayer in pairs(espTags) do removeEsp(targetPlayer) end
+        for _, targetPlayer in ipairs(Players:GetPlayers()) do
+            if targetPlayer ~= player and targetPlayer.Character then
+                task.spawn(addEsp, targetPlayer, targetPlayer.Character)
+            end
+        end
+    end
+
+    local function setEsp(enabled)
+        espEnabled = enabled
+        if enabled then
+            refreshEsp()
+        else
+            for targetPlayer in pairs(espTags) do removeEsp(targetPlayer) end
+        end
+        if espButton then espButton.Text = "Player ESP: " .. (enabled and "ON" or "OFF") end
+        statusLabel.Text = "Status: Player ESP " .. (enabled and "enabled" or "disabled")
+    end
+
+    espButton = button(pageESP, "Player ESP: OFF", function()
+        setEsp(not espEnabled)
+    end)
+    button(pageESP, "Refresh player tags", refreshEsp)
+
+    local function watchPlayer(targetPlayer)
+        if targetPlayer == player or espConnections[targetPlayer] then return end
+        espConnections[targetPlayer] = 
+targetPlayer.CharacterAdded:Connect(function(character)
+            if espEnabled then task.spawn(addEsp, targetPlayer, character) end
+        end)
+    end
+
+    for _, targetPlayer in ipairs(Players:GetPlayers()) do watchPlayer(targetPlayer) end
+    local addedConnection = Players.PlayerAdded:Connect(watchPlayer)
+    local removingConnection = Players.PlayerRemoving:Connect(function(targetPlayer)
+        removeEsp(targetPlayer)
+        local connection = espConnections[targetPlayer]
+        if connection then connection:Disconnect(); espConnections[targetPlayer] = nil end
+    end)
+
+    local updateElapsed = 0
+    local updateConnection = RunService.Heartbeat:Connect(function(dt)
+        if not espEnabled then return end
+        updateElapsed += dt
+        if updateElapsed < 0.3 then return end
+        updateElapsed = 0
+        local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        for targetPlayer, billboard in pairs(espTags) do
+            local character = targetPlayer.Character
+            local targetRoot = character and character:FindFirstChild("HumanoidRootPart")
+            local tagText = billboard:FindFirstChild("TagText")
+            if not targetRoot or not billboard.Parent then
+                removeEsp(targetPlayer)
+            elseif myRoot and tagText then
+                local distance = (myRoot.Position - targetRoot.Position).Magnitude
+                tagText.Text = targetPlayer.DisplayName .. " (@" .. targetPlayer.Name .. ")\n" .. math.floor(distance + 0.5) .. " studs"
+                tagText.TextColor3 = accent
+            end
+        end
+    end)
+
+    gui.Destroying:Connect(function()
+        addedConnection:Disconnect()
+        removingConnection:Disconnect()
+        updateConnection:Disconnect()
+        for targetPlayer, connection in pairs(espConnections) do
+            connection:Disconnect()
+            removeEsp(targetPlayer)
+        end
+    end)
+end)
+
+if not espSetupOk then
+    warn("[LOLCAT HUB] Player ESP failed to initialize: " .. tostring(espSetupError))
+end
 
 -- Navigation default
 for name, page in pairs(pages) do page.Visible = name == "Main" end
@@ -385,7 +519,8 @@ local dragging, dragInput, dragStart, startPosition
         input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
     end
 end)
-top.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
+top.InputChanged:Connect(function(input) if input.UserInputType 
+== Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
 UserInputService.InputChanged:Connect(function(input)
     if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
@@ -395,7 +530,8 @@ end)
 
 reopenButton = make("TextButton", {Name="ReopenButton", Text="LOLCAT", Font=Enum.Font.GothamBold, TextSize=12, TextColor3=textColor, BackgroundColor3=accent, BorderSizePixel=0, Position=UDim2.new(0, 12, 0.5, -20), Size=UDim2.new(0, 76, 0, 38), Visible=false}, gui)
 corner(reopenButton, 9)
-reopenButton.Activated:Connect(function() main.Visible = true; reopenButton.Visible = false end)
+reopenButton.Activated:Connect(function() main.Visible = true; reopenButton.Visible = 
+false end)
 close.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
 minimize.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
 
@@ -424,4 +560,4 @@ gui.Destroying:Connect(function()
 end)
 
 statusLabel.Text = "Status: Loaded successfully"
-print("[LOLCAT HUB] Remade v1.0 loaded for", player.Name)
+print("[LOLCAT HUB] Remade v1.1.1 loaded for", player.Name)
