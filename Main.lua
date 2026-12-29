@@ -1,4 +1,4 @@
--- LOLCAT HUB REMADE v1.1.1 - SAFE PLAYER ESP
+-- LOLCAT HUB REMADE v1.2.0 - PLAYER + ENTITY ESP
 -- Install as a LocalScript in StarterPlayer > StarterPlayerScripts
 -- Designed for your own Roblox Studio experience. No executor APIs.
 
@@ -111,18 +111,16 @@ sizeLimit.Parent = main
 
 local top = make("Frame", {BackgroundColor3 = Color3.fromRGB(27, 27, 38), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48)}, main)
 corner(top, 14)
-local title = label(top, "  LOLCAT HUB  |  REMADE v1.1.1", 16, textColor, true)
+local title = label(top, "  LOLCAT HUB  |  REMADE v1.2.0", 16, textColor, true)
 title.Size = UDim2.new(1, -95, 1, 0)
-local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 
-25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
+local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
 local minimize = make("TextButton", {Text = "—", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 38, 1, 0), Position = UDim2.new(1, -83, 0, 0)}, top)
 
 local sidebar = make("ScrollingFrame", {BackgroundColor3 = Color3.fromRGB(26, 26, 37), BorderSizePixel = 0, Position = UDim2.new(0, 0, 0, 48), Size = UDim2.new(0, 112, 1, -48), CanvasSize = UDim2.new(), ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y}, main)
 local sideLayout = Instance.new("UIListLayout"); sideLayout.Padding = UDim.new(0, 5); sideLayout.SortOrder = Enum.SortOrder.LayoutOrder; sideLayout.Parent = sidebar
 local sidePad = Instance.new("UIPadding"); sidePad.PaddingTop = UDim.new(0, 9); sidePad.PaddingLeft = UDim.new(0, 7); sidePad.PaddingRight = UDim.new(0, 7); sidePad.Parent = sidebar
 
-local content = make("Frame", {BackgroundTransparency = 1, Position = UDim2.new(0, 
-122, 0, 58), Size = UDim2.new(1, -132, 1, -68)}, main)
+local content = make("Frame", {BackgroundTransparency = 1, Position = UDim2.new(0, 122, 0, 58), Size = UDim2.new(1, -132, 1, -68)}, main)
 local pages, tabButtons = {}, {}
 local currentPage
 local function newPage(name)
@@ -171,8 +169,7 @@ local searchResults = make("Frame", {BackgroundTransparency = 1, Size = UDim2.ne
 searchResults.AutomaticSize = Enum.AutomaticSize.Y
 local resultLayout = Instance.new("UIListLayout"); resultLayout.Padding = UDim.new(0, 6); resultLayout.Parent = searchResults
 local encyclopedia = {
-    {name="Rush", game="DOORS", description="A fast-moving threat associated with 
-lights flickering."},
+    {name="Rush", game="DOORS", description="A fast-moving threat associated with lights flickering."},
     {name="Ambush", game="DOORS", description="A threat known for passing through an area more than once."},
     {name="Eyes", game="DOORS", description="An entity that players should avoid looking directly at."},
     {name="Stems", game="DOORS", alias="Balls", description="Alias entry: Balls. Notification text: Balls."},
@@ -181,8 +178,7 @@ lights flickering."},
     {name="Searchlights", game="Pressure", description="A major threat entry for the Pressure encyclopedia."},
     {name="Fake Door", game="Grace", description="A Grace encyclopedia entry."},
     {name="Tornado", game="Natural Disaster Survival", description="A natural disaster event."},
-    {name="Meteor Shower", game="Natural Disaster Survival", description="A natural 
-disaster event."},
+    {name="Meteor Shower", game="Natural Disaster Survival", description="A natural disaster event."},
     {name="Flood", game="Natural Disaster Survival", description="A natural disaster event."},
     {name="Figure", game="Piggy", description="A Piggy character encyclopedia entry."},
 }
@@ -249,8 +245,7 @@ local function setNoclip(enabled)
             if c then
                 for _, part in ipairs(c:GetDescendants()) do
                     if part:IsA("BasePart") then
-                        if savedCollision[part] == nil then savedCollision[part] = part.CanCollide 
-end
+                        if savedCollision[part] == nil then savedCollision[part] = part.CanCollide end
                         part.CanCollide = false
                     end
                 end
@@ -292,8 +287,7 @@ local function startFly()
         if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.yAxis end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= 
-Vector3.yAxis end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.yAxis end
         flyVelocity.Velocity = move.Magnitude > 0 and move.Unit * 45 or Vector3.zero
         flyGyro.CFrame = camera.CFrame
     end)
@@ -320,8 +314,7 @@ timerButton = button(pageSpeedrun, "Start timer", function()
     updateTimerButton()
 end)
 button(pageSpeedrun, "Split", function() if timerRunning then statusLabel.Text = "Split: " .. formatTime(os.clock() - timerStart) end end)
-button(pageSpeedrun, "Reset timer", function() timerRunning = false; elapsed = 0; 
-if timerConnection then timerConnection:Disconnect(); timerConnection = nil end; timerLabel.Text = "00:00.000"; updateTimerButton() end)
+button(pageSpeedrun, "Reset timer", function() timerRunning = false; elapsed = 0; if timerConnection then timerConnection:Disconnect(); timerConnection = nil end; timerLabel.Text = "00:00.000"; updateTimerButton() end)
 
 local pageThemes = newPage("Themes")
 section(pageThemes, "Choose an accent color")
@@ -375,8 +368,7 @@ local fpsEnabled = true
 local fpsLabel = make("TextLabel", {BackgroundColor3 = Color3.fromRGB(20,20,28), BackgroundTransparency = 0.15, BorderSizePixel = 0, Position = UDim2.new(1, -112, 0, 8), Size = UDim2.new(0, 104, 0, 27), Text = "FPS: --", TextColor3 = textColor, Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 10}, gui)
 corner(fpsLabel, 7); stroke(fpsLabel, accent, 0.4)
 button(pageSettings, "Toggle FPS counter", function() fpsEnabled = not fpsEnabled; fpsLabel.Visible = fpsEnabled end)
-button(pageSettings, "Reset theme to purple", function() accent = themes.Purple; for _, 
-obj in ipairs(gui:GetDescendants()) do if obj:IsA("UIStroke") then obj.Color = accent end end end)
+button(pageSettings, "Reset theme to purple", function() accent = themes.Purple; for _, obj in ipairs(gui:GetDescendants()) do if obj:IsA("UIStroke") then obj.Color = accent end end end)
 button(pageSettings, "Reset movement", function() stopFly(); setNoclip(false); if humanoid() then humanoid().WalkSpeed = 16 end end)
 button(pageSettings, "Reopen panel button", function() statusLabel.Text = "Status: Use the LOLCAT button on the screen to reopen the panel" end)
 
@@ -456,8 +448,7 @@ local espSetupOk, espSetupError = pcall(function()
 
     local function watchPlayer(targetPlayer)
         if targetPlayer == player or espConnections[targetPlayer] then return end
-        espConnections[targetPlayer] = 
-targetPlayer.CharacterAdded:Connect(function(character)
+        espConnections[targetPlayer] = targetPlayer.CharacterAdded:Connect(function(character)
             if espEnabled then task.spawn(addEsp, targetPlayer, character) end
         end)
     end
@@ -506,6 +497,207 @@ if not espSetupOk then
     warn("[LOLCAT HUB] Player ESP failed to initialize: " .. tostring(espSetupError))
 end
 
+-- Entity ESP module for the user's own Roblox Studio experience.
+-- Uses the exact entity instance names and icon asset IDs supplied by the user.
+local pageEntityESP = newPage("Entity ESP")
+section(pageEntityESP, "DOORS entity visualizer")
+note(pageEntityESP, "Highlights matching entity instances with a box, name, icon, and distance in studs. Intended for your own Studio experience.")
+
+local entityIcons = {
+    RushMoving = "rbxassetid://10716032262",
+    AmbushMoving = "rbxassetid://10110576663",
+    A60 = "rbxassetid://12571092295",
+    A120 = "rbxassetid://12711591665",
+    BackdoorRush = "rbxassetid://16602023490",
+    Eyes = "rbxassetid://10183704772",
+    Lookman = "rbxassetid://10183704772",
+    BackdoorLookman = "rbxassetid://16764872677",
+    GloombatSwarm = "rbxassetid://79221203116470",
+    Halt = "rbxassetid://11331795398",
+    JeffTheKiller = "rbxassetid://94479432156278",
+    GlitchRush = "rbxassetid://73859273102919",
+    GlitchAmbush = "rbxassetid://88369678433359",
+    SallyMoving = "rbxassetid://10840888070",
+    MonumentEntity = "rbxassetid://88933556873017",
+    Groundskeeper = "rbxassetid://114991380115557",
+}
+
+local entityEnabled = false
+local entityRecords = {}
+local entityUpdateElapsed = 0
+local entityScanBusy = false
+local entityToggleButton
+local entityCountLabel
+
+local function entityPart(object)
+    if object:IsA("BasePart") then return object end
+    if object:IsA("Model") then
+        if object.PrimaryPart then return object.PrimaryPart end
+        return object:FindFirstChildWhichIsA("BasePart", true)
+    end
+    return object:FindFirstChildWhichIsA("BasePart", true)
+end
+
+local function removeEntityESP(object)
+    local record = entityRecords[object]
+    if not record then return end
+    if record.highlight then record.highlight:Destroy() end
+    if record.billboard then record.billboard:Destroy() end
+    entityRecords[object] = nil
+end
+
+local function addEntityESP(object)
+    if not entityEnabled or entityRecords[object] or not entityIcons[object.Name] then return end
+    if not object:IsA("Model") and not object:IsA("BasePart") then return end
+
+    local part = entityPart(object)
+    if not part then return end
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "LolcatEntityHighlight"
+    highlight.Adornee = object
+    highlight.FillColor = accent
+    highlight.OutlineColor = Color3.fromRGB(225, 205, 255)
+    highlight.FillTransparency = 0.78
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Enabled = true
+    highlight.Parent = object
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "LolcatEntityLabel"
+    billboard.Adornee = part
+    billboard.Size = UDim2.fromOffset(190, 48)
+    billboard.StudsOffset = Vector3.new(0, 3.5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 1000
+    billboard.Enabled = true
+    billboard.Parent = gui
+
+    local icon = Instance.new("ImageLabel")
+    icon.Name = "EntityIcon"
+    icon.BackgroundTransparency = 1
+    icon.Size = UDim2.fromOffset(30, 30)
+    icon.Position = UDim2.new(0, 0, 0, 8)
+    icon.Image = entityIcons[object.Name]
+    icon.Parent = billboard
+
+    local text = Instance.new("TextLabel")
+    text.Name = "EntityText"
+    text.BackgroundTransparency = 1
+    text.Position = UDim2.new(0, 34, 0, 0)
+    text.Size = UDim2.new(1, -34, 1, 0)
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 13
+    text.TextColor3 = accent
+    text.TextStrokeColor3 = Color3.new(0, 0, 0)
+    text.TextStrokeTransparency = 0.15
+    text.TextXAlignment = Enum.TextXAlignment.Left
+    text.TextYAlignment = Enum.TextYAlignment.Center
+    text.TextWrapped = true
+    text.Parent = billboard
+
+    entityRecords[object] = {
+        part = part,
+        highlight = highlight,
+        billboard = billboard,
+        text = text,
+    }
+end
+
+local function refreshEntityESP()
+    for object in pairs(entityRecords) do
+        removeEntityESP(object)
+    end
+    if not entityEnabled then
+        if entityCountLabel then entityCountLabel.Text = "Tracked entities: 0" end
+        return
+    end
+
+    for _, object in ipairs(workspace:GetDescendants()) do
+        if entityIcons[object.Name] then addEntityESP(object) end
+    end
+
+    local count = 0
+    for _ in pairs(entityRecords) do count += 1 end
+    if entityCountLabel then entityCountLabel.Text = "Tracked entities: " .. count end
+end
+
+local function setEntityESP(on)
+    entityEnabled = on
+    if entityToggleButton then
+        entityToggleButton.Text = "Entity ESP: " .. (on and "ON" or "OFF")
+    end
+    if on then
+        refreshEntityESP()
+    else
+        for object in pairs(entityRecords) do removeEntityESP(object) end
+        if entityCountLabel then entityCountLabel.Text = "Tracked entities: 0" end
+    end
+    statusLabel.Text = "Status: Entity ESP " .. (on and "enabled" or "disabled")
+end
+
+entityToggleButton = button(pageEntityESP, "Entity ESP: OFF", function()
+    setEntityESP(not entityEnabled)
+end)
+button(pageEntityESP, "Refresh entity scan", refreshEntityESP)
+entityCountLabel = label(pageEntityESP, "Tracked entities: 0", 13, textColor, true)
+entityCountLabel.Size = UDim2.new(1, 0, 0, 28)
+note(pageEntityESP, "Supported: RushMoving, AmbushMoving, A60, A120, BackdoorRush, Eyes, Lookman, BackdoorLookman, GloombatSwarm, Halt, JeffTheKiller, GlitchRush, GlitchAmbush, SallyMoving, MonumentEntity, Groundskeeper.")
+
+workspace.DescendantAdded:Connect(function(object)
+    if not entityEnabled or not entityIcons[object.Name] then return end
+    task.defer(function()
+        if object.Parent and entityEnabled then
+            -- Give a newly spawned model a moment to receive its parts.
+            if not entityPart(object) then task.wait(0.15) end
+            if object.Parent and entityEnabled then
+                addEntityESP(object)
+                local count = 0
+                for _ in pairs(entityRecords) do count += 1 end
+                if entityCountLabel then entityCountLabel.Text = "Tracked entities: " .. count end
+            end
+        end
+    end)
+end)
+
+workspace.DescendantRemoving:Connect(function(object)
+    if entityRecords[object] then
+        removeEntityESP(object)
+        local count = 0
+        for _ in pairs(entityRecords) do count += 1 end
+        if entityCountLabel then entityCountLabel.Text = "Tracked entities: " .. count end
+    end
+end)
+
+local entityUpdateConnection = RunService.Heartbeat:Connect(function(dt)
+    if not entityEnabled then return end
+    entityUpdateElapsed += dt
+    if entityUpdateElapsed < 0.15 then return end
+    entityUpdateElapsed = 0
+
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    for object, record in pairs(entityRecords) do
+        if not object.Parent or not record.part or not record.part.Parent then
+            removeEntityESP(object)
+        else
+            local distance = (root.Position - record.part.Position).Magnitude
+            record.text.Text = object.Name .. "\n" .. math.floor(distance + 0.5) .. " studs"
+            record.text.TextColor3 = accent
+            record.highlight.FillColor = accent
+            record.highlight.Enabled = entityEnabled
+            record.billboard.Enabled = entityEnabled
+        end
+    end
+end)
+
+gui.Destroying:Connect(function()
+    if entityUpdateConnection then entityUpdateConnection:Disconnect() end
+    for object in pairs(entityRecords) do removeEntityESP(object) end
+end)
+
 -- Navigation default
 for name, page in pairs(pages) do page.Visible = name == "Main" end
 for name, tab in pairs(tabButtons) do tab.BackgroundColor3 = name == "Main" and accent or panelColor end
@@ -519,8 +711,7 @@ local dragging, dragInput, dragStart, startPosition
         input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
     end
 end)
-top.InputChanged:Connect(function(input) if input.UserInputType 
-== Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
+top.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
 UserInputService.InputChanged:Connect(function(input)
     if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
@@ -530,8 +721,7 @@ end)
 
 reopenButton = make("TextButton", {Name="ReopenButton", Text="LOLCAT", Font=Enum.Font.GothamBold, TextSize=12, TextColor3=textColor, BackgroundColor3=accent, BorderSizePixel=0, Position=UDim2.new(0, 12, 0.5, -20), Size=UDim2.new(0, 76, 0, 38), Visible=false}, gui)
 corner(reopenButton, 9)
-reopenButton.Activated:Connect(function() main.Visible = true; reopenButton.Visible = 
-false end)
+reopenButton.Activated:Connect(function() main.Visible = true; reopenButton.Visible = false end)
 close.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
 minimize.Activated:Connect(function() main.Visible = false; reopenButton.Visible = true end)
 
@@ -560,190 +750,4 @@ gui.Destroying:Connect(function()
 end)
 
 statusLabel.Text = "Status: Loaded successfully"
-print("[LOLCAT HUB] Remade v1.1.1 loaded for", player.Name)
-
-        
--- LOLCAT HUB - ENTITY ESP
--- Version 2.0
-
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-
-local entities = {
-    "RushMoving",
-    "AmbushMoving",
-    "A60",
-    "A120",
-    "BackdoorRush",
-    "Eyes",
-    "Lookman",
-    "BackdoorLookman",
-    "GloombatSwarm",
-    "Halt",
-    "JeffTheKiller",
-    "GlitchRush",
-    "GlitchAmbush",
-    "SallyMoving",
-    "MonumentEntity",
-    "Groundskeeper"
-}
-
-local enabled = false
-local tracked = {}
-
--- GUI
-local gui = Instance.new("ScreenGui")
-gui.Name = "LolcatEntityESP"
-gui.ResetOnSpawn = false
-gui.Parent = playerGui
-
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(230, 125)
-frame.Position = UDim2.new(0, 20, 0.5, -60)
-frame.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
-frame.BorderSizePixel = 0
-frame.Parent = gui
-
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = frame
-
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 35)
-title.BackgroundTransparency = 1
-title.Text = "🐱 LOLCAT HUB | ESP"
-title.TextColor3 = Color3.fromRGB(180, 130, 255)
-title.TextSize = 17
-title.Font = Enum.Font.GothamBold
-title.Parent = frame
-
-local toggle = Instance.new("TextButton")
-toggle.Size = UDim2.new(1, -20, 0, 42)
-toggle.Position = UDim2.new(0, 10, 0, 45)
-toggle.BackgroundColor3 = Color3.fromRGB(43, 43, 55)
-toggle.TextColor3 = Color3.new(1, 1, 1)
-toggle.Text = "ESP: OFF"
-toggle.TextSize = 16
-toggle.Font = Enum.Font.GothamBold
-toggle.Parent = frame
-
-local buttonCorner = Instance.new("UICorner")
-buttonCorner.CornerRadius = UDim.new(0, 8)
-buttonCorner.Parent = toggle
-
-local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, -20, 0, 25)
-status.Position = UDim2.new(0, 10, 0, 90)
-status.BackgroundTransparency = 1
-status.Text = "Waiting for entities..."
-status.TextColor3 = Color3.fromRGB(190, 190, 200)
-status.TextSize = 12
-status.Parent = frame
-
--- Find entity model position
-local function getPart(model)
-    if model:IsA("BasePart") then
-        return model
-    end
-
-    return model:FindFirstChildWhichIsA("BasePart", true)
-end
-
--- Add visualizer to an entity
-local function addESP(object)
-    if tracked[object] then return end
-
-    local part = getPart(object)
-    if not part then return end
-
-    tracked[object] = true
-
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "LolcatESP"
-    highlight.FillColor = Color3.fromRGB(115, 70, 190)
-    highlight.OutlineColor = Color3.fromRGB(210, 170, 255)
-    highlight.FillTransparency = 0.75
-    highlight.Adornee = object
-    highlight.Enabled = enabled
-    highlight.Parent = object
-
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "LolcatESPLabel"
-    billboard.Size = UDim2.fromOffset(180, 45)
-    billboard.StudsOffset = Vector3.new(0, 4, 0)
-    billboard.AlwaysOnTop = true
-    billboard.Enabled = enabled
-    billboard.Adornee = part
-    billboard.Parent = object
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.fromScale(1, 1)
-    label.BackgroundTransparency = 1
-    label.TextColor3 = Color3.fromRGB(210, 170, 255)
-    label.TextStrokeTransparency = 0
-    label.TextSize = 14
-    label.Font = Enum.Font.GothamBold
-    label.Parent = billboard
-
-    local connection
-    connection = RunService.RenderStepped:Connect(function()
-        if not object.Parent or not part.Parent then
-            connection:Disconnect()
-            highlight:Destroy()
-            billboard:Destroy()
-            tracked[object] = nil
-            return
-        end
-
-        local character = player.Character
-        local root = character and character:FindFirstChild("HumanoidRootPart")
-
-        if root then
-            local distance = (root.Position - part.Position).Magnitude
-            label.Text = object.Name .. "\n" ..
-                math.floor(distance) .. " studs"
-        end
-    end)
-end
-
--- Scan workspace for matching names
-local function scan()
-    for _, object in ipairs(workspace:GetDescendants()) do
-        if table.find(entities, object.Name) then
-            addESP(object)
-        end
-    end
-end
-
-toggle.MouseButton1Click:Connect(function()
-    enabled = not enabled
-
-    toggle.Text = enabled and "ESP: ON" or "ESP: OFF"
-    toggle.BackgroundColor3 = enabled
-        and Color3.fromRGB(115, 70, 190)
-        or Color3.fromRGB(43, 43, 55)
-
-    for object in pairs(tracked) do
-        local highlight = object:FindFirstChild("LolcatESP")
-        local billboard = object:FindFirstChild("LolcatESPLabel")
-
-        if highlight then highlight.Enabled = enabled end
-        if billboard then billboard.Enabled = enabled end
-    end
-
-    status.Text = enabled and "Entity ESP enabled!" or "Entity ESP disabled!"
-end)
-
-workspace.DescendantAdded:Connect(function(object)
-    if table.find(entities, object.Name) then
-        task.wait(0.1)
-        addESP(object)
-    end
-end)
-
-scan()
-
-print("[LOLCAT HUB] Entity ESP loaded!")
+print("[LOLCAT HUB] Remade v1.2.0 loaded for", player.Name)
