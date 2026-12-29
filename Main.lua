@@ -1,4 +1,4 @@
--- LOLCAT HUB REMADE v1.3.2 - BREAK IN TAB + PLAYER + ENTITY + ITEM ESP
+-- LOLCAT HUB REMADE v1.3.3 - KEY SYSTEM + BREAK IN TAB + PLAYER + ENTITY + ITEM ESP
 -- Install as a LocalScript in StarterPlayer > StarterPlayerScripts
 -- Designed for your own Roblox Studio experience. No executor APIs.
 
@@ -145,7 +145,7 @@ sizeLimit.Parent = main
 
 local top = make("Frame", {BackgroundColor3 = Color3.fromRGB(27, 27, 38), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 48)}, main)
 corner(top, 14)
-local title = label(top, "  LOLCAT HUB  |  REMADE v1.3.2", 16, textColor, true)
+local title = label(top, "  LOLCAT HUB  |  REMADE v1.3.3", 16, textColor, true)
 title.Size = UDim2.new(1, -95, 1, 0)
 local close = make("TextButton", {Text = "×", Font = Enum.Font.GothamBold, TextSize = 25, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 42, 1, 0), Position = UDim2.new(1, -45, 0, 0)}, top)
 local minimize = make("TextButton", {Text = "—", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = textColor, BackgroundTransparency = 1, Size = UDim2.new(0, 38, 1, 0), Position = UDim2.new(1, -83, 0, 0)}, top)
@@ -1058,6 +1058,169 @@ if isBreakIn then
         end
     end
 end
+
+-- LOLCAT HUB key gate. The key is checked locally in this LocalScript.
+local HUB_KEY = "not_so_good_keysystem"
+
+gui.DisplayOrder = 100
+
+local keyOverlay = make("Frame", {
+    Name = "KeyGate",
+    BackgroundColor3 = Color3.fromRGB(12, 12, 18),
+    BackgroundTransparency = 0.08,
+    BorderSizePixel = 0,
+    Size = UDim2.fromScale(1, 1),
+    ZIndex = 100,
+}, gui)
+
+local keyCard = make("Frame", {
+    Name = "KeyCard",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.new(0.88, 0, 0, 270),
+    BackgroundColor3 = background,
+    BorderSizePixel = 0,
+    ZIndex = 101,
+}, keyOverlay)
+corner(keyCard, 14)
+stroke(keyCard, accent, 0.12)
+
+local keyCardLimit = Instance.new("UISizeConstraint")
+keyCardLimit.MinSize = Vector2.new(280, 250)
+keyCardLimit.MaxSize = Vector2.new(430, 290)
+keyCardLimit.Parent = keyCard
+
+local keyTitle = make("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 18, 0, 16),
+    Size = UDim2.new(1, -36, 0, 34),
+    Text = "LOLCAT HUB | KEY SYSTEM",
+    TextColor3 = textColor,
+    Font = Enum.Font.GothamBold,
+    TextSize = 18,
+    ZIndex = 102,
+}, keyCard)
+
+local keySubtitle = make("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 18, 0, 54),
+    Size = UDim2.new(1, -36, 0, 38),
+    Text = "Enter the hub key to unlock the GUI.",
+    TextColor3 = mutedColor,
+    Font = Enum.Font.Gotham,
+    TextSize = 13,
+    TextWrapped = true,
+    ZIndex = 102,
+}, keyCard)
+
+local discordText = make("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 18, 0, 91),
+    Size = UDim2.new(1, -36, 0, 30),
+    Text = "Get the key in the LOLCAT HUB Discord server.",
+    TextColor3 = accent,
+    Font = Enum.Font.GothamSemibold,
+    TextSize = 11,
+    TextWrapped = true,
+    ZIndex = 102,
+}, keyCard)
+
+local keyInput = make("TextBox", {
+    Name = "KeyInput",
+    BackgroundColor3 = Color3.fromRGB(39, 39, 53),
+    BorderSizePixel = 0,
+    Position = UDim2.new(0, 18, 0, 128),
+    Size = UDim2.new(1, -36, 0, 38),
+    Text = "",
+    PlaceholderText = "Enter key here...",
+    PlaceholderColor3 = mutedColor,
+    TextColor3 = textColor,
+    Font = Enum.Font.Gotham,
+    TextSize = 13,
+    ClearTextOnFocus = false,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 102,
+}, keyCard)
+corner(keyInput, 8)
+local keyInputPadding = Instance.new("UIPadding")
+keyInputPadding.PaddingLeft = UDim.new(0, 10)
+keyInputPadding.PaddingRight = UDim.new(0, 10)
+keyInputPadding.Parent = keyInput
+
+local keyStatus = make("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 18, 0, 170),
+    Size = UDim2.new(1, -36, 0, 25),
+    Text = "Status: Locked",
+    TextColor3 = mutedColor,
+    Font = Enum.Font.Gotham,
+    TextSize = 11,
+    TextWrapped = true,
+    ZIndex = 102,
+}, keyCard)
+
+local getKeyButton = make("TextButton", {
+    Name = "GetKeyButton",
+    BackgroundColor3 = panelColor,
+    BorderSizePixel = 0,
+    Position = UDim2.new(0, 18, 1, -55),
+    Size = UDim2.new(0.48, -5, 0, 38),
+    Text = "Get Key",
+    TextColor3 = textColor,
+    Font = Enum.Font.GothamSemibold,
+    TextSize = 13,
+    ZIndex = 102,
+}, keyCard)
+corner(getKeyButton, 8)
+stroke(getKeyButton, accent, 0.45)
+
+local unlockButton = make("TextButton", {
+    Name = "UnlockButton",
+    BackgroundColor3 = accent,
+    BorderSizePixel = 0,
+    Position = UDim2.new(0.52, 5, 1, -55),
+    Size = UDim2.new(0.48, -23, 0, 38),
+    Text = "Unlock",
+    TextColor3 = Color3.new(1, 1, 1),
+    Font = Enum.Font.GothamBold,
+    TextSize = 13,
+    ZIndex = 102,
+}, keyCard)
+corner(unlockButton, 8)
+
+getKeyButton.Activated:Connect(function()
+    local ok, err = pcall(function()
+        StarterGui:SetCore("PromptOpenBrowserWindow", DISCORD_INVITE)
+    end)
+    if ok then
+        keyStatus.Text = "Status: Opening Discord..."
+        keyStatus.TextColor3 = Color3.fromRGB(120, 220, 150)
+    else
+        keyStatus.Text = "Status: Open the Discord invite shown in the script."
+        keyStatus.TextColor3 = Color3.fromRGB(235, 170, 100)
+        warn("[LOLCAT HUB] Could not open Discord invite:", err)
+    end
+end)
+
+unlockButton.Activated:Connect(function()
+    if keyInput.Text == HUB_KEY then
+        keyStatus.Text = "Status: Key accepted!"
+        keyStatus.TextColor3 = Color3.fromRGB(120, 220, 150)
+        keyOverlay.Visible = false
+        main.Visible = true
+        fpsLabel.Visible = fpsEnabled
+        reopenButton.Visible = false
+    else
+        keyStatus.Text = "Status: Incorrect key. Try again."
+        keyStatus.TextColor3 = Color3.fromRGB(240, 105, 110)
+        keyInput.Text = ""
+    end
+end)
+
+-- Keep the main hub and FPS counter hidden until the correct key is entered.
+main.Visible = false
+fpsLabel.Visible = false
+reopenButton.Visible = false
 
 -- Navigation default
 for name, page in pairs(pages) do page.Visible = name == "Main" end
